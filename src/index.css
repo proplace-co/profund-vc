@@ -1276,6 +1276,8 @@ select.pfm-in { appearance: none; padding-right: 40px; background-image: url("da
 .lp-live-cos small { flex: none; font-size: 12.5px; font-weight: 650; letter-spacing: .01em; }
 .lp-live-pane { position: relative; height: clamp(620px, 86vh, 900px); overflow: hidden; border-radius: var(--r-xl); background: #fff; box-shadow: var(--sh-3); }
 .lp-live-pane iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lp-live-open { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; width: 100%; border: 0; background: rgba(10, 16, 26, .3); cursor: pointer; transition: background .18s; }
+.lp-live-open:hover { background: rgba(10, 16, 26, .16); }
 .lp-live-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; font-size: 15px; color: var(--muted); text-align: center; }
 .lp-live-sub { margin: 8px 0 18px; font-size: 15px; color: var(--night-txt); }
 /* 17/11 (3) : « Live reporting », le Reporting de la société choisie dessiné par /lp (LiveReporting.tsx) */
@@ -1795,9 +1797,14 @@ hr.pf-div { border: none; border-top: 1px solid var(--line); margin: 0; }
   margin: 0 0 22px; padding: 14px 16px; border-radius: 16px; background: var(--blue-tint); box-shadow: inset 0 0 0 1px var(--line);
   font-size: 14px; color: var(--ink-2); }
 .pfm-open .pv-btn { height: 40px; padding: 0 18px; font-size: 14px; }
-/* 31/10 (Antoine) : de l'air entre la barre et les onglets des continents du cockpit */
-.pfd-frame { flex: 1; width: 100%; min-height: calc(100vh - 76px); margin-top: 20px; border: 0; background: #fff; }
-.pfd:has(.pfd-frame) { background: #fff; }
+/* 30/12 : le deal flow est une app qui remplit le cadre (son menu est en bas au téléphone) : la barre, puis exactement le reste de l'écran */
+.pfd-frame { display: block; flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
+.pfd:has(.pfd-frame) { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: #fff; }
+.pfd:has(.pfd-frame) .pfd-bar { flex: none; }
+@media (max-width: 600px) {
+  .pfd-bar { padding: 0 14px; }
+  .pfd-who { gap: 12px; min-width: 0; white-space: nowrap; }
+}
 .pfd-gate { max-width: 440px; margin: 12vh auto; padding: 0 24px; text-align: center; }
 .pfd-gate h1 { margin: 0 0 10px; font-size: 28px; font-weight: 750; letter-spacing: -.03em; }
 .pfd-gate p { margin: 0 0 22px; line-height: 1.6; color: var(--ink-2); }

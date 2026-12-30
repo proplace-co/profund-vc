@@ -5,8 +5,12 @@ const PROFUND_TOKEN = 'ERMTuBeSbTA9CfFJ';
  *  28/10 — the access service decides who reads: `guest=gp` (the GP's own link: every gesture
  *  of the file) or `guest=lp` (an investor: read and discuss), and `lpk` signs the reader's
  *  messages in the deal discussion. Both are carried over; anything else stays `lp`.
- *  05/11 — `sel` (la société du bouton « See it in the deal flow → » de l'email) est transmis
- *  au cockpit, qui ouvre sa fiche (`?sel=`, nom exact). */
+ *  05/11 — `sel` (la société du bouton de l'email) est transmis au cockpit, qui ouvre sa fiche
+ *  (`?sel=`, nom exact).
+ *  30/12 (Alexandre) — `ui: 'app'` : la dernière version du deal flow (la carte en fond), en marque
+ *  blanche côté Proplace (`proplace/src/app/invite.ts`). Retour arrière : remettre `ui: 'v2'`.
+ *  `lang` est dit en clair (le chemin seul ne suffit pas : une langue déjà choisie sur proplace.co
+ *  l'emporterait) : anglais pour un LP, français pour le GP ; chacun peut en changer dans la page. */
 export function dealFlowPreview(serverSrc?: string, sel?: string): string {
   let token = PROFUND_TOKEN;
   let guest = 'lp';
@@ -23,12 +27,11 @@ export function dealFlowPreview(serverSrc?: string, sel?: string): string {
   } catch { /* Keep the known ProFund source if the access service omits its URL. */ }
   const company = (sel || '').trim().slice(0, 160);
 
-  const preview = new URL('/fr/carte/', PROPLACE);
+  const lang = guest === 'gp' ? 'fr' : 'en';
+  const preview = new URL(lang === 'fr' ? '/fr/carte/' : '/carte/', PROPLACE);
   preview.search = new URLSearchParams({
-    cb: token, embed: '1', chrome: '0', ui: 'v2', teaser: '1', guest,
+    cb: token, embed: '1', chrome: '0', ui: 'app', guest, lang,
     ...(lpk ? { lpk } : {}),
-    ticker: '0', onb: '0', ptab: '1', tab: 'kept', dens: 'liste', win: 'all',
-    memo_ui: 'reader16', cockpit_ui: 'aligned2',
     ...(company ? { sel: company } : {}),
   }).toString();
   return preview.href;

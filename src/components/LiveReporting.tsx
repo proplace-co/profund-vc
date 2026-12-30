@@ -4,8 +4,8 @@ import { PORTFOLIO, type PortfolioCo } from './Founders';
 
 // /lp, sous le portefeuille (17/11, Alexandre). Deux blocs que les LPs séparent dans leur tête :
 //  · « Deal flow » : le cockpit du fonds tel qu'il s'ouvre par défaut, sans société choisie (le même
-//    que /dealflow : proplace.co/cibles/profund-vc redirige vers le jeton de `dealFlowPreview`), en
-//    anglais (`/carte/`), lecture seule (`guest=lp`, sans `lpk`).
+//    que /dealflow : proplace.co/cibles/profund-vc redirige vers le jeton de `dealFlowPreview`), dans
+//    sa dernière version depuis le 30/12, en anglais, lecture seule (`guest=lp`, sans `lpk`).
 //  · « Live reporting » : le Reporting de la société choisie (Proplace d'abord), DESSINÉ PAR /lp, sans
 //    liste ni bandeau de thèse. Le cockpit ne sait pas ouvrir son onglet Reporting par lien (vérifié le
 //    17/11, code et version en ligne) et la règle d'Alexandre interdit d'en modifier le code : on lit la
@@ -20,13 +20,6 @@ const PROXY = 'https://alexandre-79537--proplace-chat-proxy-fastapi-app.modal.ru
 const FUND_TOKEN = new URL(dealFlowPreview()).searchParams.get('cb') || '';
 const TIMEOUT_MS = 20000;   // le proxy Modal peut mettre des dizaines de secondes à se réveiller
 const TRIES = 2;
-
-/** Le cockpit tel qu'il s'ouvre par défaut, en anglais. */
-function dealFlowSrc(): string {
-  const u = new URL(dealFlowPreview());
-  u.pathname = '/carte/';
-  return u.href;
-}
 
 // ── Le relevé : le sous-ensemble de la réponse que /lp lit ───────────────────
 type Status = 'ok' | 'locked' | 'off' | 'pending' | 'missing';
@@ -199,16 +192,22 @@ function ReportView({ co, rep }: { co: PortfolioCo; rep: Report }) {
   );
 }
 
-/** « Deal flow » : le cockpit du fonds, tel qu'il s'ouvre par défaut. */
+/** « Deal flow » : le cockpit du fonds, tel qu'il s'ouvre par défaut. Sa carte prend la molette et le doigt :
+ *  un voile les laisse à la page tant qu'on n'a pas choisi d'y entrer, sinon on ne pourrait plus descendre. */
 export function DealFlowEmbed() {
   const [loaded, setLoaded] = useState(false);
+  const [open, setOpen] = useState(false);
   return (
     <div className="lp-live">
       <h3 className="lp-live-h"><span className="pv-dot" />Deal flow</h3>
       <p className="lp-live-sub">Every company we review, every evening.</p>
       <div className="lp-live-pane">
         {!loaded && <p className="lp-live-wait">Opening the live deal flow…</p>}
-        <iframe title="ProFund deal flow" src={dealFlowSrc()} loading="lazy" referrerPolicy="no-referrer" onLoad={() => setLoaded(true)} />
+        <iframe title="ProFund deal flow" src={dealFlowPreview()} loading="lazy" referrerPolicy="no-referrer"
+          allow="clipboard-write; web-share; fullscreen" allowFullScreen tabIndex={open ? undefined : -1} onLoad={() => setLoaded(true)} />
+        {loaded && !open && (
+          <button type="button" className="lp-live-open" onClick={() => setOpen(true)}><span className="pv-btn">Explore the deal flow</span></button>
+        )}
       </div>
     </div>
   );

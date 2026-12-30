@@ -202,7 +202,7 @@ live » ni de capture sous le héros ; « Aligned. » et WinHealth Group quitten
 « What is right for them is what pays us. » ; le parcours du GP tel qu'Alexandre l'écrit (/pitch garde le
 sien) ; sous le portefeuille, la note (opérées à 100 %, 2 %) puis `LiveReporting` : les trois sociétés en
 onglets au-dessus du cockpit du deal flow, Proplace d'abord. RÈGLE : AUCUN code du cockpit ni de /dealflow
-n'est modifié ; on prend son lien profond existant `?sel=&only=` (celui de l'email du matin), en anglais
+n'est modifié (règle du 17/11 pour /lp ; levée le 30/12 pour passer le deal flow sur la dernière version) ; on prend son lien profond existant `?sel=&only=` (celui de l'email du matin), en anglais
 (`/carte/`), lecture seule. proplace.co/cibles/profund-vc redirige vers le même jeton que `dealFlowPreview`.
 Limites du cockpit au 17/11, à corriger côté monorepo si Alexandre le demande : aucun lien n'ouvre la vue
 Reporting ni l'onglet Reporting de la fiche (elle s'ouvre sur le mémo) ; « In portfolio » est vide après
@@ -489,10 +489,18 @@ brief du fonds, à 18 h Paris, une fois par jour. Désabonnement :
 complet (coupé en prénom/nom), email, ticket en boutons : le bouton « Apply »
 vaut demande de recevoir les emails (`consent: true`).
 
-**`/dealflow` embarque le cockpit Proplace en marque blanche.** L'iframe pointe
-`proplace.co/fr/carte?…&guest=lp` (jeton fourni par `/profund/verify`, présentation
-normalisée par `src/lib/dealFlowPreview.ts` : Validées, période complète, liste).
-Côté
+**`/dealflow` embarque le cockpit Proplace en marque blanche, dans sa DERNIÈRE version depuis le
+30/12** (Alexandre : « passer le deal flow avec la dernière version ») : `ui=app`, la carte en fond et ses
+languettes (`proplace/src/app` du monorepo). Tout se règle dans `src/lib/dealFlowPreview.ts` : le jeton, le rôle
+(`guest`) et la clé (`lpk`) viennent de `/profund/verify`, l'anglais pour un LP et le français pour le GP
+(`lang`, dit en clair). **Retour arrière : remettre `ui: 'v2'`**, l'ancien cockpit existe toujours. Côté
+monorepo, `proplace/src/app/invite.ts` dit ce qu'un invité ouvre : un LP a Deal flow, Thèse, Sourcing, Contact
+(le GP du fonds) et Évaluer s'il a sa clé ; le GP a Deal flow, Thèse, Sourcing et Évaluer ; jamais LIVE, Alertes
+ni Compte, et ni « Proplace », ni « Stan », ni crédits. Un lien partagé depuis la page mène à
+`profund.vc/dealflow/?sel=…`, sans clé. L'app remplit le cadre et défile dedans (`.pfd-frame` : la barre de
+56 px, puis tout le reste de l'écran ; son menu est en bas au téléphone) : plus d'écouteur `pp-ck-h`. Sur /lp,
+un voile (« Explore the deal flow ») laisse la molette et le doigt à la page tant qu'on n'est pas entré dans le
+cadre. L'interface d'avant (`ui=v2`), décrite ci-dessous, vaut encore pour les droits. Côté
 monorepo, `guest=lp` résout le mode `lp` (`proplace/src/components/AtelierV2/uiState.ts`) :
 lecture seule, aucun élément Proplace (offre, crédits, Stan, RDV), contact du
 GP en pied (`LpContact.tsx`). La vue LP est simplifiée et montre les mémos
@@ -509,9 +517,7 @@ S'abonner), `guest=lp` pour un LP (lecture + discussion), et `lpk=<lien magique>
 signe les messages de la discussion du dossier. `dealFlowPreview.ts` les reprend tels
 quels — ne pas les remettre en dur. L'iframe attend la confirmation du mode lecteur avant de
 s'afficher pour ne jamais exposer un ancien éditeur mis en cache.
-Ce mode défile DANS l'iframe ; l'écouteur
-`pp-ck-h` de `DealFlowPage.tsx` ne sert qu'aux anciens cockpits qui annoncent
-leur hauteur. Les emails (accusé de réception, lien d'accès) sont rendus par
+Les emails (accusé de réception, lien d'accès) sont rendus par
 `_profund_mail_html` dans `modal_proxy/proxy.py`.
 L'intégration LP conserve la classe de mise en page `pp-desk` du cockpit source :
 titre, pastilles avec le bouton « + » à droite, puis période/recherche/filtres.
